@@ -13,12 +13,13 @@ import pytest
 import torch
 from omegaconf import OmegaConf
 
-from benchmarks.core import batch_ids, write_json
+from benchmarks.core import batch_ids, digest, write_json
 from benchmarks.native import configuration, parser, run_matrix
 from benchmarks.native_assets import ROOT, SOURCE, import_official, prepare
 from benchmarks.native_metrics import (conditional_quality, flm_valid_mask, summarize_window,
                                         validate_samples)
 from benchmarks.native_profile import NativeProfiler
+from benchmarks.native_report import build_report, comparison_key
 from benchmarks.native_runtime import NativeRuntime, count_tokens, rng_state, same_rng
 
 
@@ -142,6 +143,21 @@ def test_profile_hooks_removed_after_failure():
     runtime.parity([[0]], 9)
 
 
+def test_failure_inside_transformer_retains_original_error(monkeypatch):
+    runtime = tiny_runtime("wmt14")
+    def fail(*args, **kwargs):
+        raise ValueError("injected block error")
+    with monkeypatch.context() as patch:
+        patch.setattr(runtime.model.transformer.blocks[0], "forward", fail)
+        with pytest.raises(ValueError, match="injected block error"):
+            with NativeProfiler(runtime) as profiler:
+                runtime.run([0], profiler=profiler)
+    assert not profiler.active
+    for block in runtime.model.transformer.blocks:
+        assert not block._forward_hooks and not block._forward_pre_hooks
+    runtime.parity([[0]], 9)
+
+
 def test_accounting_uses_completed_samples_and_full_batch_latency():
     batches = [dict(completed=2, latency_ms=1000, tokens=5, positions=8),
                dict(completed=1, latency_ms=2000, tokens=2, positions=4)]
@@ -242,3 +258,55 @@ def test_supervisor_timeout_records_failure(tmp_path, monkeypatch):
     assert run_matrix(args, configuration(args)) == 1
     rows = json.loads((args.output / "matrix.json").read_text())["cells"]
     assert rows[0]["status"] == "BUDGET_EXHAUSTED"
+
+
+def test_report_scope_excludes_telemetry_noise_but_includes_hardware():
+    manifest = dict(device="cuda", environment=dict(gpus=[dict(name="RTX 4060")],
+                    telemetry="temperature 40C", disk_free_bytes=100))
+    changed = deepcopy(manifest)
+    changed["environment"].update(telemetry="temperature 60C", disk_free_bytes=50)
+    assert comparison_key(manifest) == comparison_key(changed)
+    changed["environment"]["gpus"][0]["name"] = "H100"
+    assert comparison_key(manifest) != comparison_key(changed)
+
+
+def test_report_preserves_partial_quality_and_detects_changed_outputs(tmp_path):
+    root = tmp_path / "run"
+    cell = root / "cfg0-b2"
+    cell.mkdir(parents=True)
+    manifest = dict(task="wmt14", mode="quality", device="cpu", boundary="text", config={},
+                    effective_config=dict(generation=dict(cfg_scale=0)))
+    write_json(cell / "manifest.json", manifest)
+    (cell / "samples.jsonl").write_text('{"index": 0}\n', encoding="utf-8")
+    write_json(cell / "run.json", dict(task="wmt14", mode="quality", status="GENERATED", device="cpu",
+               batch_size=2, cfg_scale=0, provenance_valid=True, hardware_validated=False,
+               artifacts={name: digest(cell / name) for name in ("manifest.json", "samples.jsonl")}))
+    write_json(root / "matrix.json", dict(task="wmt14", mode="quality", device="cpu", wall_seconds=4,
+               budget_seconds=10, cells=[dict(batch_size=2, cfg_scale=0, status="GENERATED"),
+                                       dict(batch_size=4, cfg_scale=0, status="BUDGET_EXHAUSTED")]))
+    score = cell / "score"
+    score.mkdir()
+    write_json(score / "quality.json", dict(status="PASS", task="wmt14", cfg_scale=0, batch_size=2,
+               generation_device="cpu", full_quality_protocol=False, generation_directory=str(cell),
+               generation_manifest_sha256=digest(cell / "manifest.json"), samples_sha256=digest(cell / "samples.jsonl"),
+               metrics=conditional_quality("wmt14", [dict(text="one full reference sentence", reference="one full reference sentence")])))
+    write_json(score / "score-status.json", dict(status="PASS", device="cpu", process_wall_seconds=2, budget_seconds=5))
+    output = tmp_path / "report"
+    build_report([root, cell], output)  # Overlapping inputs must not double-count resources.
+    report = (output / "report.md").read_text(encoding="utf-8")
+    assert "PARTIAL_DIAGNOSTIC" in report and "BUDGET_EXHAUSTED" in report
+    assert "NOT_SCORED_AT_THIS_BATCH" in report
+    assert not list(output.glob("*.png"))
+    assert json.loads((output / "ledger.json").read_text())["total_process_wall_seconds"] == 6
+    (cell / "samples.jsonl").write_text("changed", encoding="utf-8")
+    with pytest.raises(ValueError, match="Changed/missing"):
+        build_report([root], tmp_path / "bad-report")
+
+
+def test_cpu_performance_is_rejected_before_loading_assets(tmp_path):
+    result = subprocess.run([sys.executable, "-m", "benchmarks.native", "e2e", "--device", "cpu",
+                             "--samples", "1", "--batch-sizes", "1", "--cfg-scales", "0", "--output", str(tmp_path / "cpu")],
+                            cwd=ROOT, capture_output=True, text=True)
+    assert result.returncode == 1
+    record = json.loads((tmp_path / "cpu/cfg0-b1/run.json").read_text())
+    assert record["status"] == "FAILED" and "requires CUDA" in record["error"]

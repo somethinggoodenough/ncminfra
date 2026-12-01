@@ -5,6 +5,7 @@ Run `python -m benchmarks.native --help`. CUDA timing is never emulated on CPU.
 from __future__ import annotations
 
 import argparse
+import csv
 import importlib.metadata
 import json
 import os
@@ -108,8 +109,43 @@ def environment():
         telemetry = smi.stdout or smi.stderr
     except (OSError, subprocess.TimeoutExpired) as exc:
         telemetry = str(exc)
+    identity = []
+    if telemetry.startswith("name,"):
+        identity = [row[:4] for row in list(csv.reader(telemetry.splitlines()))[1:]]
+    gpus = []
+    if torch.cuda.is_available():
+        for index in range(torch.cuda.device_count()):
+            props = torch.cuda.get_device_properties(index)
+            gpus.append(dict(index=index, name=props.name, total_memory=props.total_memory,
+                             compute_capability=[props.major, props.minor],
+                             multiprocessors=props.multi_processor_count))
+    driver_model = None
+    if platform.system() == "Windows" and gpus:
+        try:
+            result = subprocess.run(["nvidia-smi", "--query-gpu=driver_model.current", "--format=csv"],
+                                    capture_output=True, text=True, timeout=10)
+            driver_model = result.stdout or result.stderr
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            driver_model = str(exc)
+    ram_bytes = None
+    try:
+        if platform.system() == "Windows":
+            import ctypes
+            class MemoryStatus(ctypes.Structure):
+                _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [
+                    (name, ctypes.c_ulonglong) for name in
+                    ("total_phys", "avail_phys", "total_page", "avail_page", "total_virtual", "avail_virtual", "extended")]
+            status = MemoryStatus()
+            status.length = ctypes.sizeof(status)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+                ram_bytes = status.total_phys
+        else:
+            ram_bytes = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE")
+    except (OSError, ValueError, AttributeError):
+        pass
     return dict(platform=platform.platform(), machine=platform.machine(), python=sys.version,
                 cpu=platform.processor(), logical_cpus=os.cpu_count(),
+                ram_bytes=ram_bytes, gpus=gpus, nvidia_identity=identity, driver_model=driver_model,
                 disk_free_bytes=shutil.disk_usage(ROOT).free, packages=packages,
                 cuda_available=torch.cuda.is_available(), torch_cuda=torch.version.cuda,
                 cpu_threads=torch.get_num_threads(), interop_threads=torch.get_num_interop_threads(),
@@ -199,7 +235,8 @@ def run_cell(a, c, out):
     base.update(native_path=runtime.assert_native(), generation_config=runtime.original_config,
                 effective_config=__import__("omegaconf").OmegaConf.to_container(runtime.reference.config, resolve=True),
                 checkpoint_config=runtime.shipped_config, inputs=runtime.input_metadata(n),
-                hierarchy_levels=runtime.levels, eos_id=runtime.eos, pad_id=runtime.pad,
+                hierarchy_levels=runtime.levels, concept_codes_per_sequence=sum(runtime.levels),
+                output_slots_per_sequence=runtime.levels[-1], eos_id=runtime.eos, pad_id=runtime.pad,
                 cut_at_eos=runtime.cut_at_eos,
                 timing_includes=["input preparation" if a.boundary == "text" else "pretokenized CPU IDs",
                                  "H2D", "generation and final latent", "decoder", "reference token picker", "D2H"] +
@@ -308,7 +345,9 @@ def run_cell(a, c, out):
         if a.mode == "profile":
             write_json(out / "profile.json", profile_rows)
         result = dict(status="PASS", mode=a.mode, samples=sum(map(len, selected)), input_pool_samples=n, windows=len(windows),
-                      exploratory=c["windows"] < 5, aggregate=aggregate_windows(windows),
+                      exploratory=c["windows"] < 5 or (a.mode == "e2e" and n != 1024) or
+                                  (a.mode == "profile" and c["profile_batches"] != 16),
+                      aggregate=aggregate_windows(windows),
                       performance_kind="uninstrumented E2E" if a.mode == "e2e" else "instrumented profile only")
     runtime.assert_native()
     if source_hashes() != fingerprint:
@@ -362,13 +401,14 @@ def run_matrix(a, c):
             except subprocess.TimeoutExpired:
                 data = {"status": "BUDGET_EXHAUSTED", "error": "worker killed at command wall-time budget"}
                 write_json(cell / "run.json", data)
-        data.update(batch_size=b, cfg_scale=cfg, directory=cell.name, process_wall_seconds=time.monotonic() - began)
+        data.update(task=a.task, mode=a.mode, device=a.device, batch_size=b, cfg_scale=cfg,
+                    directory=cell.name, process_wall_seconds=time.monotonic() - began)
         rows.append(data)
         if data["status"] == "OOM":
             capacity[cfg] = min(b, capacity.get(cfg, b))
-        write_json(out / "matrix.json", dict(task=a.task, mode=a.mode, cells=rows,
+        write_json(out / "matrix.json", dict(task=a.task, mode=a.mode, device=a.device, cells=rows,
                                              wall_seconds=time.monotonic() - start, budget_seconds=a.budget_seconds))
-    write_json(out / "matrix.json", dict(task=a.task, mode=a.mode, cells=rows,
+    write_json(out / "matrix.json", dict(task=a.task, mode=a.mode, device=a.device, cells=rows,
                                          wall_seconds=time.monotonic() - start, budget_seconds=a.budget_seconds))
     return 0 if all(r["status"] in ("PASS", "GENERATED", "OOM", "SKIPPED_CAPACITY") for r in rows) else 1
 
@@ -410,7 +450,8 @@ def main(argv=None):
                 status = "PASS" if completed.returncode == 0 else "FAILED"
             except subprocess.TimeoutExpired:
                 status = "BUDGET_EXHAUSTED"
-            write_json(a.output / "score-status.json", dict(status=status,
+            write_json(a.output / "score-status.json", dict(status=status, mode="score", device=a.device,
+                       generation_directory=str(a.input[0].resolve()),
                        process_wall_seconds=time.monotonic() - began, budget_seconds=a.budget_seconds))
             return 0 if status == "PASS" else 1
         c = configuration(a)

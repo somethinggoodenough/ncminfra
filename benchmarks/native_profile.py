@@ -75,8 +75,16 @@ class NativeProfiler:
             if stack:
                 stack.pop().__exit__(None, None, None)
 
+        def failed_block(module, args, result):
+            # A failure in a middle block never reaches the last block's hook.
+            # Close this span before the enclosing generation context unwinds.
+            if result is None:
+                after(module, args, result)
+
         self.handles.extend([model.transformer.blocks[0].register_forward_pre_hook(before),
                              model.transformer.blocks[-1].register_forward_hook(after, always_call=True)])
+        self.handles.extend(block.register_forward_hook(failed_block, always_call=True)
+                            for block in model.transformer.blocks)
         self.wrap(model, "_sample_level", lambda *a, **k: f"level_{self.level}.sampling")
         self.wrap(model, "_soft_code_embedding", lambda *a, **k: f"level_{self.level}.soft_embedding")
         self.wrap(self.runtime.codec.vq, "get_next_autoregressive_input",
