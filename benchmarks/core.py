@@ -35,7 +35,7 @@ def verify_fingerprint(expected: dict[str, str]) -> None:
 def git_info(path: Path) -> dict:
     def git(*args):
         return subprocess.run(["git", "-c", f"safe.directory={path.resolve().as_posix()}",
-                               "-C", str(path), *args], text=True,
+                               "-C", str(path), *args], text=True, encoding="utf-8", errors="replace",
                               capture_output=True, check=True).stdout
     try:
         return {"head": git("rev-parse", "HEAD").strip(),
@@ -49,7 +49,7 @@ def write_json(path: Path, value: object) -> None:
     # The parent run directory is uniquely created, so this does not overwrite
     # any other run. Atomic replacement protects readers of progress files.
     tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
+    tmp.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     tmp.replace(path)
 
 

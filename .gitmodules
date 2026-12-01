@@ -1,3 +1,6 @@
 [submodule "upstream/ncm"]
 	path = upstream/ncm
 	url = https://github.com/somethinggoodenough/ncm.git
+[submodule "upstream/ncm-native"]
+	path = upstream/ncm-native
+	url = https://github.com/HazyResearch/ncm.git

@@ -4,3 +4,7 @@ artifacts/
 data/
 __pycache__/
 *.py[cod]
+.venv-native/
+.pytest_cache/
+reports/raw/native/
+reports/figures/native/

@@ -1,0 +1,11 @@
+{
+  "task": "lm1b-small",
+  "samples": 1024,
+  "batch_sizes": [1, 2, 4, 8],
+  "cfg_scales": [0],
+  "windows": 5,
+  "seed": 55,
+  "cpu_threads": 1,
+  "profile_batches": 16,
+  "quality_batch_size": 8
+}
