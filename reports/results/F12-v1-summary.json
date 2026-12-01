@@ -1,0 +1,714 @@
+{
+  "status": "TOOLING_READY_GPU_PENDING",
+  "date": "2026-12-01",
+  "branch": "native-ncm-benchmark",
+  "official_source_sha": "af2cf6f63d4b4a1f8b0906a16388d6753f240992",
+  "environment": {
+    "platform": "macOS-26.4.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.11.9 (v3.11.9:de54cf5be3, Apr  2 2024, 07:12:50) [Clang 13.0.0 (clang-1300.0.29.30)]",
+    "packages": {
+      "torch": "2.6.0",
+      "numpy": "1.26.4",
+      "omegaconf": "2.3.0",
+      "transformers": "4.51.3",
+      "huggingface-hub": "0.36.2",
+      "sacrebleu": "2.5.1",
+      "rouge-score": "0.1.2"
+    },
+    "cuda_available": false,
+    "cpu_threads": 1,
+    "interop_threads": 1,
+    "matmul_tf32": false,
+    "cudnn_tf32": false
+  },
+  "unit_tests": {
+    "command": ".venv/bin/python -m pytest tests/debug/test_native.py -q",
+    "passed": 22,
+    "failed": 0,
+    "seconds": 4.65
+  },
+  "checks": [
+    {
+      "directory": "reports/raw/native/cpu-smoke-001/cfg0-b2",
+      "task": "wmt14",
+      "batch_size": 2,
+      "cfg_scale": 0,
+      "samples": 3,
+      "status": "PASS",
+      "device": "cpu",
+      "hardware_validated": false,
+      "correctness": {
+        "status": "PASS",
+        "samples": 3,
+        "max_latent_error": 0.0,
+        "batch_hashes": [
+          "38a9e0d3d7a89d30eb35045b6808edd1387ae8568b0f4e61cafcfcf2e47a4c2b",
+          "56eec6d13171b56f8a62b8c4ba257a1d4b11d2be2b02ca5be757b9b8bf214c30"
+        ],
+        "rng_equal": true
+      },
+      "transformer_forwards": 11,
+      "hierarchy_levels": 11,
+      "full_split": 3003,
+      "artifacts": {
+        "run.json": "594206ba2dc5c5f458c3784e287c532548d688d2633f9fb8d0fbef51f8eeb13c",
+        "manifest.json": "cf1de17d6772416d6867b909b26b235bc635f220849ebe1c608eca52d27f8677",
+        "correctness.json": "f61e876210ce4e7e6196ed0866b0412761225c697209488155177505452e6729",
+        "profile-check.json": "bf0ec28623635f5d95ab3b70d54076093da3526e9cf3f8d062c59bfe072d5c76"
+      }
+    },
+    {
+      "directory": "reports/raw/native/cpu-smoke-001/cfg1-b2",
+      "task": "wmt14",
+      "batch_size": 2,
+      "cfg_scale": 1,
+      "samples": 3,
+      "status": "PASS",
+      "device": "cpu",
+      "hardware_validated": false,
+      "correctness": {
+        "status": "PASS",
+        "samples": 3,
+        "max_latent_error": 0.0,
+        "batch_hashes": [
+          "c3e68b989e4504af0da5685116a20010916729f605e89a8179304b13bd90473f",
+          "360bc947a60933034595cab18754feb56e7306ff0ff6fe51ee71b6f0b370b073"
+        ],
+        "rng_equal": true
+      },
+      "transformer_forwards": 11,
+      "hierarchy_levels": 11,
+      "full_split": 3003,
+      "artifacts": {
+        "run.json": "c4db6c10f854c20124e4dc2afe0f232cf0a2670fd0f5f9825028c2021231ea8a",
+        "manifest.json": "17e8102f5db1ad4d3ba1e303c8ab9d220da14bc2391d522d15a42065f277f1cf",
+        "correctness.json": "ea4bbd14fd511a4db9c219fc5534a3b31a8ea0bce18d6e09bc8b358bf6d35291",
+        "profile-check.json": "c69d2fb933c2a969b52bc3e3d88d7bd512d8f6b267f5ac15cc672feb137963c7"
+      }
+    },
+    {
+      "directory": "reports/raw/native/cpu-xsum-check-001/cfg0-b2",
+      "task": "xsum",
+      "batch_size": 2,
+      "cfg_scale": 0,
+      "samples": 3,
+      "status": "PASS",
+      "device": "cpu",
+      "hardware_validated": false,
+      "correctness": {
+        "status": "PASS",
+        "samples": 3,
+        "max_latent_error": 0.0,
+        "batch_hashes": [
+          "576ab979d01dd79e19ce45f3a07ed77872124d861ee6ac2f38a32d02a32ceaae",
+          "a9ce4b90c1a048b3b0abf4a0b600695b9c7f0eddfb1db45a83fc3ae4418b4988"
+        ],
+        "rng_equal": true
+      },
+      "transformer_forwards": 9,
+      "hierarchy_levels": 9,
+      "full_split": 11334,
+      "artifacts": {
+        "run.json": "237bedebd459239e68ec5724fd8eea3b1ec19124c30bf3d1982abe30b77a6be4",
+        "manifest.json": "0e049ee65e0aa788db24f3d4c0d675d16548667ed809d7f4fb8060d2387872c0",
+        "correctness.json": "b06e4153e7f2ab0bb1d95f3656f0c141dce8de057702f0aa7cee41cdfab62e48",
+        "profile-check.json": "478a6a090554693c6d46eb0cbf6d5bf5a8bba83cb98d881741006abf5149fded"
+      }
+    },
+    {
+      "directory": "reports/raw/native/cpu-lm1b-check-001/cfg0-b2",
+      "task": "lm1b-small",
+      "batch_size": 2,
+      "cfg_scale": 0,
+      "samples": 3,
+      "status": "PASS",
+      "device": "cpu",
+      "hardware_validated": false,
+      "correctness": {
+        "status": "PASS",
+        "samples": 3,
+        "max_latent_error": 0.0,
+        "batch_hashes": [
+          "c52828ceef98cb18842205f88428b55e2bcaf93fd8fe88533f3a94f793f33852",
+          "334a91da39b4efa7296f527eaeca092a3bbb0f5a10cd0d2eb3d2eafc004f0bd1"
+        ],
+        "rng_equal": true
+      },
+      "transformer_forwards": 11,
+      "hierarchy_levels": 12,
+      "full_split": null,
+      "artifacts": {
+        "run.json": "256ff78ab4867d07a7184927fe3e514d27a84b4bc7a4f74f51ae2cb6987c7b4f",
+        "manifest.json": "fff376ba23e64b315d0bcf5e0d0c31d119c458d1478b7019549f27be3d3a52ea",
+        "correctness.json": "a0398fd95506ef47121141793bb80d41b5e4b83d173bbc11be1bd47cafeabd5a",
+        "profile-check.json": "e4fd4e76ff64d0d9cc85db0740b76df632ad1d8ac2ec86295afd1571a6373f4d"
+      }
+    }
+  ],
+  "quality_integration": [
+    {
+      "directory": "reports/raw/native/cpu-quality-001",
+      "task": "wmt14",
+      "batch_size": 2,
+      "cfg_scale": 0,
+      "status": "PASS",
+      "generation_device": "cpu",
+      "scoring_device": "cpu",
+      "samples": 3,
+      "seeds": [
+        55
+      ],
+      "full_quality_protocol": false,
+      "metrics": {
+        "bleu": 15.557798581098321,
+        "bleu_lowercase": 16.124457848004052,
+        "chrf": 41.15646564720403,
+        "bleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.5.1",
+        "bleu_lowercase_signature": "nrefs:1|case:lc|eff:no|tok:13a|smooth:exp|version:2.5.1",
+        "chrf_signature": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.5.1",
+        "samples": 3,
+        "length_ratio": 0.9607843137254902,
+        "empty_outputs": 0
+      },
+      "artifacts": {
+        "score/quality.json": "53ab6c4ddcef78737a47fbb786d710f1e6a6a6a48d4ab7083bff894ef1c7d9a5",
+        "score/score-status.json": "62a93bbe03d237c4d6b1b710c8dda5554e214a8e57000e2e688a86630d732c79",
+        "cfg0-b2/samples.jsonl": "dc7bcfd01797bebb476ee9c5868aba5ada8372eb798b1fa28591cdf2c65bb0c5",
+        "cfg0-b2/manifest.json": "f602b60e0cee0851b250ea5f0f187d2590c18cd6c54cfee11b57c71268b3c214"
+      }
+    },
+    {
+      "directory": "reports/raw/native/cpu-xsum-quality-001",
+      "task": "xsum",
+      "batch_size": 2,
+      "cfg_scale": 0,
+      "status": "PASS",
+      "generation_device": "cpu",
+      "scoring_device": "cpu",
+      "samples": 3,
+      "seeds": [
+        55
+      ],
+      "full_quality_protocol": false,
+      "metrics": {
+        "rouge1": 42.18491535564707,
+        "rouge2": 18.687620623104493,
+        "rougeL": 37.4230105937423,
+        "protocol": "mean F-measure, use_stemmer=True; ROUGE only, no XSum scorer model",
+        "samples": 3,
+        "length_ratio": 1.0350877192982457,
+        "empty_outputs": 0
+      },
+      "artifacts": {
+        "score/quality.json": "af05ee5bf5d35a10b347eb0188e9d4897d6667fd79978f9beb6f5a38b4882fcd",
+        "score/score-status.json": "efffed13698a6a98010e7e8a8d73979c33cd10b38368131dee09fa1180b3f741",
+        "cfg0-b2/samples.jsonl": "d096d09ebf18a08c35334bb012992e5f442b2cad4f5a07a2e1c15f1700086dc6",
+        "cfg0-b2/manifest.json": "e980fb397f881e43504c0cb9c08a6e11c76e860bd0155474b7b534b8bf4cb6ad"
+      }
+    },
+    {
+      "directory": "reports/raw/native/cpu-lm1b-quality-001",
+      "task": "lm1b-small",
+      "batch_size": 2,
+      "cfg_scale": 0,
+      "status": "PASS",
+      "generation_device": "cpu",
+      "scoring_device": "cpu",
+      "samples": 10,
+      "seeds": [
+        42,
+        0,
+        1,
+        2,
+        3
+      ],
+      "full_quality_protocol": false,
+      "metrics": {
+        "protocol": "pinned upstream genppl_flm: first 128 GPT-2 tokens, raw BERT IDs with specials",
+        "per_seed": [
+          {
+            "seed": 42,
+            "samples": 2,
+            "nll_sum": 1200.778076171875,
+            "scored_tokens": 254,
+            "gen_ppl": 113.00959660724124,
+            "entropy": 4.370487213134766
+          },
+          {
+            "seed": 0,
+            "samples": 2,
+            "nll_sum": 1189.2659912109375,
+            "scored_tokens": 254,
+            "gen_ppl": 108.00198123198994,
+            "entropy": 4.3586695194244385
+          },
+          {
+            "seed": 1,
+            "samples": 2,
+            "nll_sum": 1190.286376953125,
+            "scored_tokens": 254,
+            "gen_ppl": 108.43672665437082,
+            "entropy": 4.349429368972778
+          },
+          {
+            "seed": 2,
+            "samples": 2,
+            "nll_sum": 1194.365966796875,
+            "scored_tokens": 254,
+            "gen_ppl": 110.192431615569,
+            "entropy": 4.3052849769592285
+          },
+          {
+            "seed": 3,
+            "samples": 2,
+            "nll_sum": 1053.60498046875,
+            "scored_tokens": 254,
+            "gen_ppl": 63.3104944309761,
+            "entropy": 4.279415607452393
+          }
+        ],
+        "gen_ppl": 100.59024610802942,
+        "gen_ppl_std": 20.932768527825576,
+        "entropy": 4.332657337188721,
+        "samples": 10
+      },
+      "artifacts": {
+        "score/quality.json": "af994acfe21723db8ea139d673ad769a8fc0d2c4b6dc0dce75885fcc4b3ba1e6",
+        "score/score-status.json": "42ba990e34f3d43c306ea56fab067c6cc07726e9d9d804a017951e21035a6ad2",
+        "cfg0-b2/samples.jsonl": "1a5b754e091fc790fef907cc7b02a26d5710c509955eb44a5ad9567825ac1818",
+        "cfg0-b2/manifest.json": "218c05821e83bda0fb6b3770ba20d265730281933acf6cdeeec5885025bf2ded"
+      }
+    }
+  ],
+  "assets": {
+    "count": 32,
+    "selected_bytes": 6058522560,
+    "lock_sha256": "96fac6b499cd829cca8aae6df895154edc71f600b76590b17c6ec3e17737b48d",
+    "files": {
+      "artifacts/wmt14/generator.pt": {
+        "repo": "hazyresearch/ncm-checkpoints",
+        "revision": "171e156fdf51d73e5013087e8eb45eb68c31fd39",
+        "repo_type": "model",
+        "filename": "wmt14/generator.pt",
+        "path": "artifacts/wmt14/generator.pt",
+        "size": 480582539,
+        "sha256": "ae580cbbb400a27b30c616634745d4c9cfa8b66806f936c6c26041e5b9640d4f",
+        "upstream_oid": "ae580cbbb400a27b30c616634745d4c9cfa8b66806f936c6c26041e5b9640d4f"
+      },
+      "artifacts/wmt14/config.yaml": {
+        "repo": "hazyresearch/ncm-checkpoints",
+        "revision": "171e156fdf51d73e5013087e8eb45eb68c31fd39",
+        "repo_type": "model",
+        "filename": "wmt14/config.yaml",
+        "path": "artifacts/wmt14/config.yaml",
+        "size": 2177,
+        "sha256": "6401af2a14d41c6582c3181a0b683e8970c1eeefe8cf7afaf74f1597da3fcd72",
+        "upstream_oid": "6826002535d2b9b62298f4e041b929232055b6fa"
+      },
+      "artifacts/wmt14/tokenizer.pt": {
+        "repo": "hazyresearch/ncm-checkpoints",
+        "revision": "171e156fdf51d73e5013087e8eb45eb68c31fd39",
+        "repo_type": "model",
+        "filename": "wmt14/tokenizer.pt",
+        "path": "artifacts/wmt14/tokenizer.pt",
+        "size": 645790351,
+        "sha256": "74f04176a3cd985e4142761bd7464ea6edb44dc0025c40302b5e45ea0d865702",
+        "upstream_oid": "74f04176a3cd985e4142761bd7464ea6edb44dc0025c40302b5e45ea0d865702"
+      },
+      "data/wmt14/sources.pickle": {
+        "repo": "hazyresearch/ncm-datasets",
+        "revision": "03000aa19966439de99c85a58c8e3d2f895a70ee",
+        "repo_type": "dataset",
+        "filename": "wmt14/sources.pickle",
+        "path": "data/wmt14/sources.pickle",
+        "size": 406100,
+        "sha256": "62254653c32ce9e8b93576797597381babaab301b10ee0a2a3babec89576ea43",
+        "upstream_oid": "62254653c32ce9e8b93576797597381babaab301b10ee0a2a3babec89576ea43"
+      },
+      "data/wmt14/reference_translations.pickle": {
+        "repo": "hazyresearch/ncm-datasets",
+        "revision": "03000aa19966439de99c85a58c8e3d2f895a70ee",
+        "repo_type": "dataset",
+        "filename": "wmt14/reference_translations.pickle",
+        "path": "data/wmt14/reference_translations.pickle",
+        "size": 366263,
+        "sha256": "3dcef81d8aeded13f79917cd6b794d2ca9f33223bf35c1fff1c5643eae0df52b",
+        "upstream_oid": "3dcef81d8aeded13f79917cd6b794d2ca9f33223bf35c1fff1c5643eae0df52b"
+      },
+      "artifacts/qwen3-0.6b-tokenizer/tokenizer.json": {
+        "repo": "Qwen/Qwen3-0.6B",
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "repo_type": "model",
+        "filename": "tokenizer.json",
+        "path": "artifacts/qwen3-0.6b-tokenizer/tokenizer.json",
+        "size": 11422654,
+        "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+        "upstream_oid": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+      },
+      "artifacts/qwen3-0.6b-tokenizer/tokenizer_config.json": {
+        "repo": "Qwen/Qwen3-0.6B",
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "repo_type": "model",
+        "filename": "tokenizer_config.json",
+        "path": "artifacts/qwen3-0.6b-tokenizer/tokenizer_config.json",
+        "size": 9732,
+        "sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+        "upstream_oid": "417d038a63fa3de29cfde265caedae14d1a58d92"
+      },
+      "artifacts/qwen3-0.6b-tokenizer/merges.txt": {
+        "repo": "Qwen/Qwen3-0.6B",
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "repo_type": "model",
+        "filename": "merges.txt",
+        "path": "artifacts/qwen3-0.6b-tokenizer/merges.txt",
+        "size": 1671853,
+        "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+        "upstream_oid": "31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"
+      },
+      "artifacts/qwen3-0.6b-tokenizer/vocab.json": {
+        "repo": "Qwen/Qwen3-0.6B",
+        "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "repo_type": "model",
+        "filename": "vocab.json",
+        "path": "artifacts/qwen3-0.6b-tokenizer/vocab.json",
+        "size": 2776833,
+        "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+        "upstream_oid": "4783fe10ac3adce15ac8f358ef5462739852c569"
+      },
+      "artifacts/xsum/generator.pt": {
+        "repo": "hazyresearch/ncm-checkpoints",
+        "revision": "171e156fdf51d73e5013087e8eb45eb68c31fd39",
+        "repo_type": "model",
+        "filename": "xsum/generator.pt",
+        "path": "artifacts/xsum/generator.pt",
+        "size": 354355211,
+        "sha256": "f152f390253de886e46303654f01b9e7a2586e609ba3d6b5e86d5969903b1fd4",
+        "upstream_oid": "f152f390253de886e46303654f01b9e7a2586e609ba3d6b5e86d5969903b1fd4"
+      },
+      "artifacts/xsum/config.yaml": {
+        "repo": "hazyresearch/ncm-checkpoints",
+        "revision": "171e156fdf51d73e5013087e8eb45eb68c31fd39",
+        "repo_type": "model",
+        "filename": "xsum/config.yaml",
+        "path": "artifacts/xsum/config.yaml",
+        "size": 2345,
+        "sha256": "5dee6b7339645a22362f695fbadb27df6e5254db2d3be0bff8516138d95da493",
+        "upstream_oid": "0394a34c0dee9e36e60318d61f7de1bd9c7fa489"
+      },
+      "artifacts/xsum/tokenizer.pt": {
+        "repo": "hazyresearch/ncm-checkpoints",
+        "revision": "171e156fdf51d73e5013087e8eb45eb68c31fd39",
+        "repo_type": "model",
+        "filename": "xsum/tokenizer.pt",
+        "path": "artifacts/xsum/tokenizer.pt",
+        "size": 299626079,
+        "sha256": "1f806ddaf8e023d1933e95efeabcaaf99f795576c0a05045f1a0f9389ab34fa7",
+        "upstream_oid": "1f806ddaf8e023d1933e95efeabcaaf99f795576c0a05045f1a0f9389ab34fa7"
+      },
+      "data/xsum/passages.pickle": {
+        "repo": "hazyresearch/ncm-datasets",
+        "revision": "03000aa19966439de99c85a58c8e3d2f895a70ee",
+        "repo_type": "dataset",
+        "filename": "xsum/passages.pickle",
+        "path": "data/xsum/passages.pickle",
+        "size": 18506302,
+        "sha256": "39b820f0a71ddd6ad178b2700eeae6d035729053b1b2f115d3a92810c6ebf4f8",
+        "upstream_oid": "39b820f0a71ddd6ad178b2700eeae6d035729053b1b2f115d3a92810c6ebf4f8"
+      },
+      "data/xsum/reference_summaries.pickle": {
+        "repo": "hazyresearch/ncm-datasets",
+        "revision": "03000aa19966439de99c85a58c8e3d2f895a70ee",
+        "repo_type": "dataset",
+        "filename": "xsum/reference_summaries.pickle",
+        "path": "data/xsum/reference_summaries.pickle",
+        "size": 1456199,
+        "sha256": "db624e065b6685dfea25db9106752e837f06f26b799763593759efd150fe554a",
+        "upstream_oid": "db624e065b6685dfea25db9106752e837f06f26b799763593759efd150fe554a"
+      },
+      "artifacts/native/gpt2-tokenizer/config.json": {
+        "repo": "openai-community/gpt2",
+        "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+        "repo_type": "model",
+        "filename": "config.json",
+        "path": "artifacts/native/gpt2-tokenizer/config.json",
+        "size": 665,
+        "sha256": "0daed7749b4f02b8f76240d5444551d7b08712dab4d0adb8239c56ba823bb7b4",
+        "upstream_oid": "10c66461e4c109db5a2196bff4bb59be30396ed8"
+      },
+      "artifacts/native/gpt2-tokenizer/tokenizer.json": {
+        "repo": "openai-community/gpt2",
+        "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+        "repo_type": "model",
+        "filename": "tokenizer.json",
+        "path": "artifacts/native/gpt2-tokenizer/tokenizer.json",
+        "size": 1355256,
+        "sha256": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6",
+        "upstream_oid": "4b988bccc9dc5adacd403c00b4704976196548f8"
+      },
+      "artifacts/native/gpt2-tokenizer/tokenizer_config.json": {
+        "repo": "openai-community/gpt2",
+        "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+        "repo_type": "model",
+        "filename": "tokenizer_config.json",
+        "path": "artifacts/native/gpt2-tokenizer/tokenizer_config.json",
+        "size": 26,
+        "sha256": "5e04eb606e3a1583530a42e36c2a6b6615c86f34fe77e44d9ddeb43ff940931f",
+        "upstream_oid": "be4d21d94f3b4687e5a54d84bf6ab46ed0f8defd"
+      },
+      "artifacts/native/gpt2-tokenizer/merges.txt": {
+        "repo": "openai-community/gpt2",
+        "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+        "repo_type": "model",
+        "filename": "merges.txt",
+        "path": "artifacts/native/gpt2-tokenizer/merges.txt",
+        "size": 456318,
+        "sha256": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+        "upstream_oid": "226b0752cac7789c48f0cb3ec53eda48b7be36cc"
+      },
+      "artifacts/native/gpt2-tokenizer/vocab.json": {
+        "repo": "openai-community/gpt2",
+        "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+        "repo_type": "model",
+        "filename": "vocab.json",
+        "path": "artifacts/native/gpt2-tokenizer/vocab.json",
+        "size": 1042301,
+        "sha256": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783",
+        "upstream_oid": "1f1d9aaca301414e7f6c9396df506798ff4eb9a6"
+      },
+      "artifacts/lm1b/small/generator.pt": {
+        "repo": "hazyresearch/ncm-checkpoints",
+        "revision": "171e156fdf51d73e5013087e8eb45eb68c31fd39",
+        "repo_type": "model",
+        "filename": "lm1b/small/generator.pt",
+        "path": "artifacts/lm1b/small/generator.pt",
+        "size": 390138443,
+        "sha256": "b0789d5a2aad9114d40976d26bd1af09d8cea0b0bec7d385b6a44739f77256fe",
+        "upstream_oid": "b0789d5a2aad9114d40976d26bd1af09d8cea0b0bec7d385b6a44739f77256fe"
+      },
+      "artifacts/lm1b/small/config.yaml": {
+        "repo": "hazyresearch/ncm-checkpoints",
+        "revision": "171e156fdf51d73e5013087e8eb45eb68c31fd39",
+        "repo_type": "model",
+        "filename": "lm1b/small/config.yaml",
+        "path": "artifacts/lm1b/small/config.yaml",
+        "size": 2749,
+        "sha256": "4db04299a87f7eb1627de0abb2f0b257e50e5ea0138edda771ad287cdabd7edf",
+        "upstream_oid": "7b8f55d9d966f8a38ab03272fe7ec2b60221bb5b"
+      },
+      "artifacts/lm1b/tokenizer.pt": {
+        "repo": "hazyresearch/ncm-checkpoints",
+        "revision": "171e156fdf51d73e5013087e8eb45eb68c31fd39",
+        "repo_type": "model",
+        "filename": "lm1b/tokenizer.pt",
+        "path": "artifacts/lm1b/tokenizer.pt",
+        "size": 597840331,
+        "sha256": "d88aa17b66d730f2cb1fb31c5dbe63888a10da47ed8bea29dcb1f89423c3059c",
+        "upstream_oid": "d88aa17b66d730f2cb1fb31c5dbe63888a10da47ed8bea29dcb1f89423c3059c"
+      },
+      "artifacts/native/bert-tokenizer/config.json": {
+        "repo": "google-bert/bert-base-uncased",
+        "revision": "86b5e0934494bd15c9632b12f734a8a67f723594",
+        "repo_type": "model",
+        "filename": "config.json",
+        "path": "artifacts/native/bert-tokenizer/config.json",
+        "size": 570,
+        "sha256": "7160e1553ad2ca51d8c1cb066be533db31826e12d173824c1bb0cb1a4f187d20",
+        "upstream_oid": "45a2321a7ecfdaaf60a6c1fd7f5463994cc8907d"
+      },
+      "artifacts/native/bert-tokenizer/tokenizer.json": {
+        "repo": "google-bert/bert-base-uncased",
+        "revision": "86b5e0934494bd15c9632b12f734a8a67f723594",
+        "repo_type": "model",
+        "filename": "tokenizer.json",
+        "path": "artifacts/native/bert-tokenizer/tokenizer.json",
+        "size": 466062,
+        "sha256": "ce64fce797c24f68df90b40a3f74f579b336a493db14bd583fd520ea0d8c9a98",
+        "upstream_oid": "949a6f013d67eb8a5b4b5b46026217b888021b88"
+      },
+      "artifacts/native/bert-tokenizer/tokenizer_config.json": {
+        "repo": "google-bert/bert-base-uncased",
+        "revision": "86b5e0934494bd15c9632b12f734a8a67f723594",
+        "repo_type": "model",
+        "filename": "tokenizer_config.json",
+        "path": "artifacts/native/bert-tokenizer/tokenizer_config.json",
+        "size": 48,
+        "sha256": "a025160ef0431f1a392f6f050c1310f4c5d9fb6f275932dbccba73c4d214bf10",
+        "upstream_oid": "e5c73d8a50df1f56fb5b0b8002d7cf4010afdccb"
+      },
+      "artifacts/native/bert-tokenizer/vocab.txt": {
+        "repo": "google-bert/bert-base-uncased",
+        "revision": "86b5e0934494bd15c9632b12f734a8a67f723594",
+        "repo_type": "model",
+        "filename": "vocab.txt",
+        "path": "artifacts/native/bert-tokenizer/vocab.txt",
+        "size": 231508,
+        "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
+        "upstream_oid": "fb140275c155a9c7c5a3b3e0e77a9e839594a938"
+      },
+      "artifacts/native/gpt2-large/config.json": {
+        "repo": "openai-community/gpt2-large",
+        "revision": "32b71b12589c2f8d625668d2335a01cac3249519",
+        "repo_type": "model",
+        "filename": "config.json",
+        "path": "artifacts/native/gpt2-large/config.json",
+        "size": 666,
+        "sha256": "7fccdcfd6622055342a734c663ee0b61ff4fd697f42467595df0bf4448c8c170",
+        "upstream_oid": "31587029033088429a7e344901883fa792f75bcc"
+      },
+      "artifacts/native/gpt2-large/tokenizer.json": {
+        "repo": "openai-community/gpt2-large",
+        "revision": "32b71b12589c2f8d625668d2335a01cac3249519",
+        "repo_type": "model",
+        "filename": "tokenizer.json",
+        "path": "artifacts/native/gpt2-large/tokenizer.json",
+        "size": 1355256,
+        "sha256": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6",
+        "upstream_oid": "4b988bccc9dc5adacd403c00b4704976196548f8"
+      },
+      "artifacts/native/gpt2-large/tokenizer_config.json": {
+        "repo": "openai-community/gpt2-large",
+        "revision": "32b71b12589c2f8d625668d2335a01cac3249519",
+        "repo_type": "model",
+        "filename": "tokenizer_config.json",
+        "path": "artifacts/native/gpt2-large/tokenizer_config.json",
+        "size": 26,
+        "sha256": "5e04eb606e3a1583530a42e36c2a6b6615c86f34fe77e44d9ddeb43ff940931f",
+        "upstream_oid": "be4d21d94f3b4687e5a54d84bf6ab46ed0f8defd"
+      },
+      "artifacts/native/gpt2-large/merges.txt": {
+        "repo": "openai-community/gpt2-large",
+        "revision": "32b71b12589c2f8d625668d2335a01cac3249519",
+        "repo_type": "model",
+        "filename": "merges.txt",
+        "path": "artifacts/native/gpt2-large/merges.txt",
+        "size": 456318,
+        "sha256": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+        "upstream_oid": "226b0752cac7789c48f0cb3ec53eda48b7be36cc"
+      },
+      "artifacts/native/gpt2-large/vocab.json": {
+        "repo": "openai-community/gpt2-large",
+        "revision": "32b71b12589c2f8d625668d2335a01cac3249519",
+        "repo_type": "model",
+        "filename": "vocab.json",
+        "path": "artifacts/native/gpt2-large/vocab.json",
+        "size": 1042301,
+        "sha256": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783",
+        "upstream_oid": "1f1d9aaca301414e7f6c9396df506798ff4eb9a6"
+      },
+      "artifacts/native/gpt2-large/model.safetensors": {
+        "repo": "openai-community/gpt2-large",
+        "revision": "32b71b12589c2f8d625668d2335a01cac3249519",
+        "repo_type": "model",
+        "filename": "model.safetensors",
+        "path": "artifacts/native/gpt2-large/model.safetensors",
+        "size": 3247159078,
+        "sha256": "5f47f3e12f91cd33b662ce7e433b6150ad5512b5884a2cee961b50e9c3bbebce",
+        "upstream_oid": "5f47f3e12f91cd33b662ce7e433b6150ad5512b5884a2cee961b50e9c3bbebce"
+      }
+    }
+  },
+  "resources": {
+    "gpu_seconds": 0,
+    "cpu_process_ledger": {
+      "entries": [
+        {
+          "directory": "reports/raw/native/cpu-lm1b-check-001",
+          "task": "lm1b-small",
+          "mode": "check",
+          "device": "cpu",
+          "process_wall_seconds": 17.0055485421326,
+          "budget_seconds": 300
+        },
+        {
+          "directory": "reports/raw/native/cpu-lm1b-quality-001",
+          "task": "lm1b-small",
+          "mode": "quality",
+          "device": "cpu",
+          "process_wall_seconds": 19.061221291078255,
+          "budget_seconds": 300
+        },
+        {
+          "directory": "reports/raw/native/cpu-quality-001",
+          "task": "wmt14",
+          "mode": "quality",
+          "device": "cpu",
+          "process_wall_seconds": 28.282652499852702,
+          "budget_seconds": 180
+        },
+        {
+          "directory": "reports/raw/native/cpu-smoke-001",
+          "task": "wmt14",
+          "mode": "check",
+          "device": "cpu",
+          "process_wall_seconds": 70.17645954177715,
+          "budget_seconds": 300
+        },
+        {
+          "directory": "reports/raw/native/cpu-xsum-check-001",
+          "task": "xsum",
+          "mode": "check",
+          "device": "cpu",
+          "process_wall_seconds": 77.12188995908946,
+          "budget_seconds": 300
+        },
+        {
+          "directory": "reports/raw/native/cpu-xsum-quality-001",
+          "task": "xsum",
+          "mode": "quality",
+          "device": "cpu",
+          "process_wall_seconds": 44.72636779095046,
+          "budget_seconds": 300
+        },
+        {
+          "directory": "reports/raw/native/cpu-lm1b-quality-001/score",
+          "task": "scoring",
+          "mode": "score",
+          "device": "cpu",
+          "status": "PASS",
+          "process_wall_seconds": 112.25132562499493,
+          "budget_seconds": 300
+        },
+        {
+          "directory": "reports/raw/native/cpu-quality-001/score",
+          "task": "scoring",
+          "mode": "score",
+          "device": "unknown",
+          "status": "PASS",
+          "process_wall_seconds": 2.449291208991781,
+          "budget_seconds": 60
+        },
+        {
+          "directory": "reports/raw/native/cpu-xsum-quality-001/score",
+          "task": "scoring",
+          "mode": "score",
+          "device": "cpu",
+          "status": "PASS",
+          "process_wall_seconds": 2.4371403749100864,
+          "budget_seconds": 60
+        }
+      ],
+      "total_process_wall_seconds": 373.5118968337774,
+      "note": "Sum of matrix and separate scoring wall time, including loading and gates; not GPU kernel time. Only supplied runs are covered; setup and preflight time are excluded."
+    },
+    "excludes": [
+      "setup/downloads",
+      "preflight",
+      "unit tests",
+      "intentional negative checks"
+    ]
+  },
+  "report": {
+    "directory": "reports/figures/native/cpu-integration-final",
+    "report_sha256": "ad07bdcf12a8caddaa3a1aba1a6a607b34a9d01b25e9e47c776117091b41c7ec",
+    "gpu_figures": 0
+  },
+  "pending": [
+    "Windows PowerShell execution",
+    "CUDA compatibility and 32-sample checks",
+    "GPU memory/capacity sweep",
+    "full test-set quality",
+    "CUDA E2E/profile matrices and figures"
+  ],
+  "note": "CPU diagnostics and partial quality integration only. Raw runs and downloaded assets remain local and ignored by Git; this summary records their hashes."
+}

@@ -4,7 +4,7 @@
 
 目标：在现有 RTX 4060 8GB Windows 机器上，建立官方 NCM eager 推理的可复现基线，回答生成质量、延迟、吞吐、显存和阶段开销分别如何。
 
-当前阶段：已获授权，正在搭建 benchmark，并按工作部分逐次 commit，完成后 push。详细依据、正确性标准和资源提案见 [F12 v1](reports/proposals/F12-v1.md)。未勾选项仍待完成；本机 CPU 验证与 Windows GPU 验收分开记录。
+当前阶段：benchmark 工具已搭建，按工作部分逐次 commit。三个任务的真实权重已通过本机 CPU 一致性检查；Windows 4060 的正式质量、性能与显存实验尚未执行。运行入口见 [使用说明](benchmarks/NATIVE.md)，实施与验证证据见 [交付报告](reports/results/F12-v1.md)。未勾选项仍待实测。
 
 ## 1. 已确定的范围
 
@@ -12,7 +12,8 @@
 - [x] 确定使用官方 eager 路径，关闭编译、CUDA Graphs 和 KV cache。
 - [x] 确定正式硬件为现有 RTX 4060 8GB Windows；当前 Mac 用于准备与分析。
 - [x] 完成初步源码、数据发布和本地资产核验，保存 F12 v1 提案。
-- [ ] 实施推理 benchmark：先 WMT14，再 XSum、LM1B-small。
+- [x] 实施三任务的推理 benchmark 工具、配置、评分器和报告入口。
+- [ ] 在 Windows 4060 上完成三任务的正式推理基线。
 
 第一版直接使用官方预训练的 generator 与 concept tokenizer/decoder，不训练新模型，也不需要下载训练集。保持官方架构、权重、level schedule、输出长度和任务生成策略。
 
@@ -24,15 +25,15 @@ WMT14/XSum 保留固定官方版本的 `soft_decisions=true`；LM1B-small 保留
 
 | 项目 | 需要的内容 | 当前情况与下一步 |
 | --- | --- | --- |
-| 官方源码 | `HazyResearch/ncm@af2cf6f63d4b4a1f8b0906a16388d6753f240992` | 新建独立官方 checkout；现有 `upstream/ncm` 是历史 fork，不能直接当作本次来源 |
-| 运行环境 | Python 3.11、CUDA PyTorch、任务依赖与评分工具 | 在 Windows 4060 上核验；优先测试历史可用的 PyTorch 2.6.0 CUDA 环境，兼容性通过后锁定版本 |
-| WMT14 | generator、codec、Qwen tokenizer、德语输入和英文参考译文 | 本地已有权重、tokenizer、sources；需要补参考译文，并重新盘点 Windows 机器上的资产 |
-| XSum | 对应 generator、codec、GPT-2 tokenizer、文章输入和参考摘要 | 按任务下载并核对 hash |
-| LM1B-small | small generator、共享 codec、BERT tokenizer | 按任务下载；无条件生成评测不要求下载 train streams |
-| 质量评分 | sacreBLEU、ROUGE、GPT-2-large scorer | scorer 与 NCM 分进程运行，避免污染生成显存与计时 |
-| 结果目录 | 配置、原始数据、完整输出、环境记录、报告和图表 | 每次运行使用独立目录 |
+| 官方源码 | `HazyResearch/ncm@af2cf6f63d4b4a1f8b0906a16388d6753f240992` | 已新增固定版本子模块 `upstream/ncm-native`，保留历史 fork |
+| 运行环境 | Python 3.11、CUDA PyTorch、任务依赖与评分工具 | Windows Setup/Preflight 已实现；PyTorch 2.6.0/cu118 在 4060 上的兼容性仍待验证 |
+| WMT14 | generator、codec、Qwen tokenizer、德语输入和英文参考译文 | 本地齐全、hash 通过；3003 条 inputs/refs 通过加载检查 |
+| XSum | 对应 generator、codec、GPT-2 tokenizer、文章输入和参考摘要 | 本地齐全、hash 通过；11334 条 inputs/refs 通过加载检查 |
+| LM1B-small | small generator、共享 codec、BERT tokenizer | 本地齐全、hash 通过；未下载训练语料 |
+| 质量评分 | sacreBLEU、ROUGE、GPT-2-large scorer | 入口与固定资产齐全；生成与评分采用独立进程 |
+| 结果目录 | 配置、原始数据、完整输出、环境记录、报告和图表 | 已实现独立目录、产物校验、失败矩阵和资源账本 |
 
-拟固定 checkpoint revision：`171e156fdf51d73e5013087e8eb45eb68c31fd39`；dataset revision：`03000aa19966439de99c85a58c8e3d2f895a70ee`。输入 tokenizer 与 scorer 的 revision 在获取资产时一并锁定。
+已固定 checkpoint revision：`171e156fdf51d73e5013087e8eb45eb68c31fd39`；dataset revision：`03000aa19966439de99c85a58c8e3d2f895a70ee`。输入 tokenizer 与 scorer 的 revision 已在 `benchmarks/native_assets.py` 锁定。
 
 源码 eval 配置与随权重发布的配置分别存档，显式记录差异。下载只取实际需要的文件，已有资产核对 hash 后复用。
 
@@ -43,25 +44,27 @@ WMT14/XSum 保留固定官方版本的 `soft_decisions=true`；LM1B-small 保留
 - [ ] 采集 Windows 主机的 GPU、可用显存、驱动、WDDM、CPU、RAM、磁盘和软件版本。
 - [ ] 建立隔离环境，确认 CUDA 可用；先测试官方代码与依赖兼容性，再冻结锁文件。
 - [x] 准备固定 SHA 的官方源码，验证实际 Python import 来源。
-- [ ] 核对 WMT14 权重、tokenizer、sources 和 references 的版本、hash 与数量。
-- [ ] 保存完整生成配置、优化开关、CPU 线程和 attention backend 设置。
+- [x] 核对本机 WMT14 权重、tokenizer、sources 和 references 的版本、hash 与数量。
+- [x] 实现 manifest，保存完整生成配置、优化开关、CPU 线程和 attention backend 设置。
 
 完成条件：来源明确、资产齐全、环境能加载模型，具备运行单批 WMT14 的条件。
 
 ### 阶段 B：搭建最小测量入口
 
-- [ ] 复用现有 `benchmarks/core.py` 的统计和 provenance 逻辑，新增明确命名的 native 入口。
-- [ ] 分开组织输入准备、官方生成调用、输出解码和质量评分。
-- [ ] 检查所有速度开关及实际 callable；显式使用 reference picker，避免官方入口自动启用融合 kernel。
-- [ ] 沿用生成时的最终 latent；soft decisions 路径不能改成从离散 codes 重新构造 latent。
-- [ ] 保存逐 batch 延迟、窗口吞吐、实际输出 token 数、显存峰值、输出 hash 和失败信息。
-- [ ] 用可手算的小记录验证样本计数、吞吐、EOS/PAD 处理和失败统计。
+- [x] 复用现有 `benchmarks/core.py` 的统计和 provenance 逻辑，新增明确命名的 native 入口。
+- [x] 分开组织输入准备、官方生成调用、输出解码和质量评分。
+- [x] 检查所有速度开关及实际 callable；显式使用 reference picker，避免官方入口自动启用融合 kernel。
+- [x] 沿用生成时的最终 latent；soft decisions 路径不能改成从离散 codes 重新构造 latent。
+- [x] 实现逐 batch 延迟、窗口吞吐、实际输出 token 数、显存峰值、输出 hash 和失败记录。
+- [x] 用可手算的小记录验证样本计数、吞吐、EOS/PAD 处理和失败统计。
 
-拟新增文件为 `benchmarks/native.py`、必要的任务适配与配置文件，以及少量对应 debug tests；具体组织以最小实现为准。本计划不预先创建空脚手架。
+已实现 `benchmarks/native.py` 驱动，`native_assets/runtime/profile/metrics/report.py` 支撑模块、三个任务配置、debug tests，以及 `scripts/native-benchmark.ps1`。
 
 完成条件：同一官方生成调用可用于 correctness、quality、E2E 和独立 profile，各模式的计时边界清楚。
 
 ### 阶段 C：跑通 WMT14 小规模验证
+
+本机 CPU 已完成 3 样本、B=2（含尾批）、CFG=0/1 的真实权重检查：final IDs/codes 完全一致，latent 最大差为 0，RNG 一致，profile 不改变输出。下列 32 样本与容量验收仍需在 Windows/CUDA 上执行。
 
 - [ ] 先运行 32 条样本，覆盖短 prompt、padding 和不足整批的尾批。
 - [ ] 与直接调用固定官方 reference 比较；同精度、同 batch、同 RNG 状态下 final IDs 精确一致。
@@ -84,23 +87,25 @@ WMT14/XSum 保留固定官方版本的 `soft_decisions=true`；LM1B-small 保留
 
 ### 阶段 E：扩展到 XSum 和 LM1B-small
 
-- [ ] 分别接入各任务的官方模型、输入处理、采样和 token selection。
+- [x] 分别接入各任务的官方模型、输入处理、采样和 token selection；CPU 真实权重检查通过。
 - [ ] 各做一次 32 样本验证及显存探测，通过后再运行正式矩阵。
 - [ ] XSum 对全 11334 条测试样本评分，保留完整参考摘要，报告 ROUGE-1/2/L。
 - [ ] LM1B-small 按 seeds `[42,0,1,2,3]` 各生成 256 条，报告 generative PPL 和 unigram entropy。
-- [ ] LM1B 先保存生成结果、退出 NCM 进程，再加载 GPT-2-large 评分。
+- [x] 实现 LM1B 先保存生成结果、退出 NCM 进程，再加载 GPT-2-large 评分。
 - [ ] 沿用相同测量协议，完成各任务的吞吐、延迟、显存和 profile。
 
 完成条件：三个任务使用各自正确的生成/评分协议，结果可以按同一测量口径展示。
 
 ### 阶段 F：整理交付物
 
+报告生成器已实现以下格式；正式 GPU 图表与完整质量表需要阶段 D/E 的真实数据。
+
 - [ ] 延迟与吞吐随 batch 变化的图表。
 - [ ] 显存随 batch 变化的图表与 OOM/未完成矩阵。
 - [ ] prompt、各 concept level、decoder、token selection 等阶段的耗时分解。
 - [ ] 完整任务质量表与生成配置说明。
-- [ ] 原始输出、样本索引、seed、hash、环境 manifest、PowerShell 复现命令和资源账本。
-- [ ] 写入 `reports/results/F12-v1.md`，明确结论只适用于实测版本和 Windows 4060 环境。
+- [x] 实现原始输出、样本索引、seed、hash、环境 manifest、PowerShell 复现命令和资源账本。
+- [x] 写入 `reports/results/F12-v1.md`，区分本机工具验证与待执行的 Windows 4060 实验。
 
 ## 4. 固定评测矩阵
 
@@ -138,7 +143,7 @@ WMT14/XSum 保留固定官方版本的 `soft_decisions=true`；LM1B-small 保留
 | WMT14 首阶段 | 建议最多 2 GPU 小时，用小规模试跑校正估算 |
 | 三任务总量 | 暂按最多 8 GPU 小时规划，包含加载、验证、warmup、profile 和评分；不保证足够 |
 
-以上是待确认的运行预算，不是已消耗或已获批的资源。预计超限时先保留阶段结果并更新剩余成本。8GB 下的大 batch 是否可运行由实测决定。
+GPU 时间为后续实测规划，目前 GPU 消耗为 0。本次用户授权已覆盖工具搭建及必要本机验证；已核验的 32 项模型、数据与 tokenizer/scorer 资产总计 6,058,522,560 bytes（含复用文件），低于工具的 8 GiB 上限。正式实验按总预算累计，8GB 下的大 batch 是否可运行由实测决定。
 
 ## 7. 后续训练 benchmark
 
@@ -149,4 +154,4 @@ WMT14/XSum 保留固定官方版本的 `soft_decisions=true`；LM1B-small 保留
 - 分别报告两阶段及合计成本，计入在线编码或离线 codes 预计算；只训练 generator 必须标为 Stage-2-only。
 - 先补齐 trainer、数据处理、恢复训练与配方，再用短 pilot 判断 4060 上的可行性和预算。
 
-当前最先要推进的实施工作是 **阶段 A–C：准备官方源码和 Windows 环境，跑通 WMT14 的 32 样本正确性与资源验证**。后续实施范围按 [F12 v1](reports/proposals/F12-v1.md) 和仓库既有审批流程确认。
+下一步是 **在 Windows 4060 上运行 Setup → Preflight → Check**，完成 WMT14 的 32 样本正确性与显存验证，再按实测成本分配正式质量/E2E/profile 预算。复现命令见 [使用说明](benchmarks/NATIVE.md)。
