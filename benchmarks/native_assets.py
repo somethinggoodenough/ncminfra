@@ -79,6 +79,8 @@ def import_official():
 def source_hashes() -> dict[str, str]:
     files = sorted((ROOT / "benchmarks").glob("*.py")) + sorted(SOURCE.rglob("*.py"))
     files += sorted((ROOT / "benchmarks/configs/native").glob("*.json"))
+    files += sorted((ROOT / "benchmarks").glob("requirements*.txt"))
+    files += sorted((ROOT / "scripts").glob("native*.ps1"))
     return {str(p.relative_to(ROOT)).replace("\\", "/"):
             hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest() for p in files}
 
