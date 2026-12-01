@@ -1,5 +1,7 @@
 # WMT14 benchmark 工具
 
+官方原生 NCM 的 WMT14、XSum、LM1B-small eager 基线使用独立入口，见 [原生 benchmark 使用说明](NATIVE.md)。以下保留旧 WMT14 eager/cache 比较的协议。
+
 这个目录提供三种测量模式和配图入口。默认比较当前修复后的 `net.generate`
 的 eager 与 KV-cache 路径；第三个系统通过 adapter 接入，尚未实现时不会绘制
 虚构的第三条曲线。此轮只搭建工具和生成已有 Step 0 数据的图，没有运行 CUDA

@@ -5,6 +5,8 @@ Every number here was measured before anything was optimized: where does inferen
 
 All performance results come from one NVIDIA RTX 4060 (8 GB). The benchmark tables and figures trace back to raw records with SHA-256 provenance under [`reports/`](reports/).
 
+The separate [native NCM benchmark](benchmarks/NATIVE.md) pins the official source and supports WMT14, XSum and LM1B-small in FP32 eager mode. Its Windows setup, correctness checks, quality scoring and measurement commands are available; GPU validation of this new path is tracked separately from the historical results below.
+
 ## TL;DR
 
 - **KV-cache correctness.** The upstream KV-cache path ignores prompt padding at two mask sites. With both fixed (the same fix is in open upstream [PR #5](https://github.com/HazyResearch/ncm/pull/5)), cached generation is **bitwise identical to eager on all 3003 WMT14 prompts** (CPU, FP32). On CUDA it produced **0 code/ID mismatches** across 1024 prompts × 6 configurations. An ablation shows that fixing either site alone is not enough.
